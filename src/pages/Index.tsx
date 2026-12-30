@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useMemo, useState, useEffect } from "react";
 import { Settings, Library, Bookmark, LogIn, LogOut, History, ArrowUpRight, ArrowDownWideNarrow, ChevronDown, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -144,7 +145,7 @@ const Index = () => {
           </nav>
           <div className="catalog-tools">
             <a className="catalog-brand hidden items-center gap-1.5 text-foreground lg:flex" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
-              Лекции и книги Романа Бевзенко <ArrowUpRight size={16} />
+              Лекции и&nbsp;книги Романа Бевзенко <ArrowUpRight size={16} />
             </a>
             {!isUsingFallback && !!lastImports?.length && (
               <Dialog>
@@ -156,11 +157,10 @@ const Index = () => {
                       <div key={item.date} className="py-1.5 first:pt-0 last:pb-0">
                         <span className="font-medium">{item.date}.</span>{" "}
                         {(n => n % 100 !== 11 && n % 10 === 1 ? "Добавлена" : "Добавлено")(item.count)} {item.count}{" "}
-                        {(n => n % 100 >= 11 && n % 100 <= 19 ? "статей" : n % 10 === 1 ? "статья" : n % 10 >= 2 && n % 10 <= 4 ? "статьи" : "статей")(item.count)} из{" "}
-                        {item.journals.map((j) => {
+                        {(n => n % 100 >= 11 && n % 100 <= 19 ? "статей" : n % 10 === 1 ? "статья" : n % 10 >= 2 && n % 10 <= 4 ? "статьи" : "статей")(item.count)} из&nbsp;{typeset(item.journals.map((j) => {
                           const iss = item.journalIssues?.[j];
                           return iss && iss.length > 0 ? `${j} №${iss.join(", ")}` : j;
-                        }).join(", ")} за {item.yearRange}{" "}
+                        }).join(", "))} за&nbsp;{item.yearRange}{" "}
                         {item.yearRange.includes("–") ? "годы" : "год"}
                       </div>
                     ))}
@@ -193,17 +193,17 @@ const Index = () => {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {fields.map(field => selection[field].map(value => (
                 <button className="catalog-tag" key={field + value} onClick={() => toggle(field, value)}>
-                  {field === "issue" && "№ "}{value}<X size={14} />
+                  {field === "issue" && "№ "}{typeset(value)}<X size={14} />
                 </button>
               )))}
               <button className="catalog-link text-sm" onClick={reset}>Сбросить всё</button>
             </div>
           )}
-          {storageError && <p role="status">После перезагрузки страницы изменения в избранном могут потеряться.</p>}
-          {savedOnly && <p className="mt-3 text-sm text-muted-foreground">Избранное хранится в этом браузере.</p>}
+          {storageError && <p role="status">После&nbsp;перезагрузки страницы изменения в&nbsp;избранном могут потеряться.</p>}
+          {savedOnly && <p className="mt-3 text-sm text-muted-foreground">Избранное хранится в&nbsp;этом браузере.</p>}
           {isError && isUsingFallback && (
             <p role="status" className="mt-4 rounded-lg border p-3 text-sm">
-              База временно недоступна. В резервной версии каталога могут отсутствовать новые записи.
+              База временно недоступна. В&nbsp;резервной версии каталога могут отсутствовать новые записи.
             </p>
           )}
           {loading ? (
@@ -216,18 +216,18 @@ const Index = () => {
                   <ArrowDownWideNarrow size={16} className="hidden sm:block" />
                   <select aria-label="Сортировка" className="cursor-pointer appearance-none bg-transparent py-2 pr-5"
                     value={sort} onChange={e => { setSort(e.target.value as Sort); setPage(1); }}>
-                    <option value="default">По умолчанию</option>
+                    <option value="default">По&nbsp;умолчанию</option>
                     <option value="newest">Сначала новые</option>
                     <option value="oldest">Сначала старые</option>
-                    <option value="title">По названию</option>
-                    <option value="author">По автору</option>
+                    <option value="title">По&nbsp;названию</option>
+                    <option value="author">По&nbsp;автору</option>
                   </select>
                   <ChevronDown size={16} className="pointer-events-none absolute right-0" />
                 </label>
               </div>
               {!filtered.length && (
                 <div className="py-16 text-center">
-                  <p>{savedOnly && !collection.length ? "В избранном пока нет публикаций" : "Ничего не найдено"}</p>
+                  <p>{savedOnly && !collection.length ? "В\u00a0избранном пока нет публикаций" : "Ничего не найдено"}</p>
                   <button className="catalog-link mt-3" onClick={() => switchView(false)}>Все публикации</button>
                 </div>
               )}
@@ -289,9 +289,9 @@ const Index = () => {
         </section>
       </main>
       <footer className="catalog-wrap mt-10 flex flex-wrap justify-between gap-3 border-t py-6 text-sm text-muted-foreground">
-        <span>Библиография по частному праву · Роман Бевзенко</span>
+        <span>Библиография по&nbsp;частному праву · Роман Бевзенко</span>
         <a className="catalog-link" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
-          Лекции, книги и статьи <ArrowUpRight size={16} />
+          Лекции, книги и&nbsp;статьи <ArrowUpRight size={16} />
         </a>
       </footer>
     </div>

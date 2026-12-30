@@ -1,3 +1,4 @@
+import { searchKey, typeset } from "@/lib/typography";
 import { useState, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,13 +41,13 @@ const ManageArticlesSection = () => {
     if (!articles) return [];
     let list = articles;
     if (dupesOnly) list = list.filter((a) => duplicateIds.has(a.id));
-    const q = query.trim().toLowerCase();
+    const q = searchKey(query);
     if (q) {
       list = list.filter(
         (a) =>
-          (a.title || "").toLowerCase().includes(q) ||
-          (a.authors || []).some((au) => (au || "").toLowerCase().includes(q)) ||
-          (a.journal || "").toLowerCase().includes(q)
+          searchKey(a.title || "").includes(q) ||
+          (a.authors || []).some((au) => searchKey(au || "").includes(q)) ||
+          searchKey(a.journal || "").includes(q)
       );
     }
     return list;
@@ -58,7 +59,7 @@ const ManageArticlesSection = () => {
     <Card className="p-5">
       <h3 className="font-semibold mb-1">Управление статьями</h3>
       <p className="text-sm text-muted-foreground font-body mb-4">
-        Поиск, редактирование ключевых слов и удаление статей (в т.ч. дублей).
+        Поиск, редактирование ключевых слов и&nbsp;удаление статей (в&nbsp;т.ч. дублей).
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -67,7 +68,7 @@ const ManageArticlesSection = () => {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по названию, автору, изданию…"
+            placeholder="Поиск по&nbsp;названию, автору, изданию…"
             className="pl-9"
           />
         </div>
@@ -89,7 +90,7 @@ const ManageArticlesSection = () => {
         </div>
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground font-body py-4 text-center">
-          {query || dupesOnly ? "Ничего не найдено" : "Введите запрос или включите фильтр дублей"}
+          {query || dupesOnly ? "Ничего не найдено" : "Введите запрос или\u00a0включите фильтр дублей"}
         </p>
       ) : (
         <div className="space-y-2 max-h-[500px] overflow-y-auto">
@@ -97,17 +98,17 @@ const ManageArticlesSection = () => {
             <div key={a.id} className="border border-border rounded-md p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-body text-sm text-foreground leading-snug">{a.title}</p>
+                  <p className="font-body text-sm text-foreground leading-snug">{typeset(a.title)}</p>
                   <p className="text-xs text-muted-foreground font-body mt-0.5">
-                    {(a.authors || []).join(", ") || "Автор не указан"} · {a.journal || "Издание не указано"} · {a.year}
-                    {a.issue ? `, №${a.issue}` : ""}
+                    {typeset((a.authors || []).join(", ") || "Автор не указан")} · {typeset(a.journal || "Издание не указано")} · {a.year}
+                    {a.issue ? `, №${typeset(a.issue)}` : ""}
                   </p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {(a.topics || []).length === 0 ? (
                       <span className="text-xs text-muted-foreground font-body">нет ключевых слов</span>
                     ) : (
                       a.topics.map((t) => (
-                        <Badge key={t} variant="outline" className="text-xs font-normal">{t}</Badge>
+                        <Badge key={t} variant="outline" className="text-xs font-normal">{typeset(t)}</Badge>
                       ))
                     )}
                   </div>
@@ -147,7 +148,7 @@ const ManageArticlesSection = () => {
           ))}
           {filtered.length > RESULTS_LIMIT && (
             <p className="text-xs text-muted-foreground font-body text-center pt-2">
-              Показано {RESULTS_LIMIT} из {filtered.length} — уточните запрос
+              Показано {RESULTS_LIMIT} из&nbsp;{filtered.length}&nbsp;– уточните запрос
             </p>
           )}
         </div>

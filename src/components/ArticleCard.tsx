@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { Fragment, useState } from "react";
 import { Bookmark, Pencil, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -64,13 +65,13 @@ const ArticleCard = ({ article, saved, onSave, onAuthor, onTopic, canEdit = fals
           <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
         </button>
         <Dialog>
-          <h3><DialogTrigger className="publication-title">{article.title}</DialogTrigger></h3>
+          <h3><DialogTrigger className="publication-title">{typeset(article.title)}</DialogTrigger></h3>
           <DialogContent aria-describedby={undefined} className="catalog-theme max-h-[85dvh] w-[94%] overflow-y-auto rounded-xl">
-            <DialogTitle className="pr-5 text-left text-xl leading-snug">{article.title}</DialogTitle>
-            <p>{article.authors.join(", ")}</p>
-            <p>{citation}</p>
-            {article.section && <p className="text-sm text-muted-foreground">{article.section}</p>}
-            {article.topics.length > 0 && <p className="text-sm">{article.topics.join(" · ")}</p>}
+            <DialogTitle className="pr-5 text-left text-xl leading-snug">{typeset(article.title)}</DialogTitle>
+            <p>{typeset(article.authors.join(", "))}</p>
+            <p>{typeset(citation)}</p>
+            {article.section && <p className="text-sm text-muted-foreground">{typeset(article.section)}</p>}
+            {article.topics.length > 0 && <p className="text-sm">{typeset(article.topics.join(" · "))}</p>}
             <BibliographyListDialog articles={[article]} />
           </DialogContent>
         </Dialog>
@@ -81,18 +82,18 @@ const ArticleCard = ({ article, saved, onSave, onAuthor, onTopic, canEdit = fals
                 <Fragment key={i}>
                   {i > 0 && ", "}
                   {name === "Автор не указан" ? name : (
-                    <button className="font-semibold text-primary hover:underline" onClick={() => onAuthor(name)}>{name}</button>
+                    <button className="font-semibold text-primary hover:underline" onClick={() => onAuthor(name)}>{typeset(name)}</button>
                   )}
                 </Fragment>
               ))}
             </span>
           )}
-          <span>{citation}</span>
+          <span>{typeset(citation)}</span>
         </div>
         {article.topics.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[...new Set(article.topics.map(topicLabel))].map(topic => (
-              <button key={topic} className="catalog-tag" onClick={() => onTopic(topic)}>{topic}</button>
+              <button key={topic} className="catalog-tag" onClick={() => onTopic(topic)}>{typeset(topic)}</button>
             ))}
           </div>
         )}
@@ -126,7 +127,7 @@ const ArticleCard = ({ article, saved, onSave, onAuthor, onTopic, canEdit = fals
           <AlertDialogHeader>
             <AlertDialogTitle>Удалить статью?</AlertDialogTitle>
             <AlertDialogDescription>
-              «{article.title}» будет удалена без возможности восстановления.
+              «{typeset(article.title)}» будет удалена без&nbsp;возможности восстановления.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

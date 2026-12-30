@@ -32,9 +32,9 @@ class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen flex items-center justify-center p-8">
           <div className="text-center max-w-md space-y-4">
-            <h2 className="text-xl font-semibold">Что-то пошло не так</h2>
+            <h2 className="text-xl font-semibold">Что-то пошло не&nbsp;так</h2>
             <p className="text-sm text-muted-foreground">
-              Произошла ошибка при загрузке приложения. Попробуйте перезагрузить страницу.
+              Произошла ошибка при&nbsp;загрузке приложения. Попробуйте перезагрузить страницу.
             </p>
             <button
               onClick={this.handleReload}

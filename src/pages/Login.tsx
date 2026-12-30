@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,12 +23,12 @@ const Login = () => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-      toast.error(error.message);
+      toast.error(typeset(error.message));
       setLoading(false);
       return;
     }
 
-    toast.success("Вы вошли в систему");
+    toast.success("Вы вошли в\u00a0систему");
     navigate("/admin");
   };
 
@@ -37,11 +38,11 @@ const Login = () => {
         <div className="mb-6">
           <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5 text-sm mb-4">
             <ArrowLeft className="h-4 w-4" />
-            На главную
+            На&nbsp;главную
           </Link>
           <h1 className="text-2xl font-bold tracking-tight">Вход</h1>
           <p className="text-sm text-muted-foreground mt-1 font-body">
-            Для управления каталогом
+            Для&nbsp;управления каталогом
           </p>
         </div>
 

@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ function formatGostCitation(a: Article): string {
   citation += ` // ${journal}. ${year}.`;
   if (issue) citation += ` ${issue}.`;
 
-  return citation;
+  return typeset(citation);
 }
 
 interface Props {

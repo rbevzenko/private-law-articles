@@ -1,3 +1,4 @@
+import { searchKey, typeset } from "@/lib/typography";
 import { useState, useRef, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 
@@ -19,8 +20,8 @@ const ComboboxInput = ({ value, onChange, suggestions, placeholder, id, onKeyDow
     if (!value.trim()) {
       setFiltered(suggestions.slice(0, 50));
     } else {
-      const lower = value.toLowerCase();
-      setFiltered(suggestions.filter((s) => s.toLowerCase().includes(lower)).slice(0, 50));
+      const lower = searchKey(value);
+      setFiltered(suggestions.filter((s) => searchKey(s).includes(lower)).slice(0, 50));
     }
   }, [value, suggestions]);
 
@@ -51,7 +52,7 @@ const ComboboxInput = ({ value, onChange, suggestions, placeholder, id, onKeyDow
               className="cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent hover:text-accent-foreground transition-colors"
               onMouseDown={(e) => { e.preventDefault(); onChange(item); setOpen(false); }}
             >
-              {item}
+              {typeset(item)}
             </li>
           ))}
         </ul>

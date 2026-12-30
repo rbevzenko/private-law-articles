@@ -1,3 +1,4 @@
+import { searchKey, typeset } from "@/lib/typography";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -18,12 +19,13 @@ export default function MultiSelectFilter({ field, options, selected, onToggle }
   const option = ([value, count]: [string, number]) => (
     <label key={value} className="facet-option">
       <input type="checkbox" checked={selected.includes(value)} onChange={() => onToggle(field, value)} />
-      <span className="flex-1">{value}</span>
+      <span className="flex-1">{typeset(value)}</span>
       <span className="text-xs text-muted-foreground">{count}</span>
     </label>
   );
   if (!options.length) return null;
-  const matches = open ? options.filter(([v]) => v.toLowerCase().includes(query.toLowerCase().trim())) : [];
+  const term = searchKey(query);
+  const matches = open ? options.filter(([v]) => !term || searchKey(v).includes(term)) : [];
   return (
     <section className="facet">
       <h3>{title}</h3>

@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ export function useDeleteArticle() {
       qc.invalidateQueries({ queryKey: ["article-journals"] });
       toast.success("Статья удалена");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(typeset(e.message)),
   });
 }
 
@@ -51,7 +52,7 @@ export function useUpdateArticle() {
       qc.invalidateQueries({ queryKey: ["article-journals"] });
       toast.success("Статья обновлена");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(typeset(e.message)),
   });
 }
 
@@ -79,6 +80,6 @@ export function useCreateArticle() {
       qc.invalidateQueries({ queryKey: ["article-journals"] });
       toast.success("Статья создана");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(typeset(e.message)),
   });
 }

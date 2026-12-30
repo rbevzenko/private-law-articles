@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: Props) => {
             <Input id="create-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div>
-            <Label htmlFor="create-authors">Авторы (через запятую)</Label>
+            <Label htmlFor="create-authors">Авторы (через&nbsp;запятую)</Label>
             <ComboboxInput id="create-authors" value={authors} onChange={setAuthors} suggestions={authorSuggestions} placeholder="Начните вводить имя автора…" />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -105,7 +106,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: Props) => {
             <div className="flex flex-wrap gap-1.5 mt-1.5 mb-2 min-h-[32px]">
               {topics.map((t) => (
                 <Badge key={t} variant="secondary" className="gap-1 pr-1">
-                  {t}
+                  {typeset(t)}
                   <button
                     type="button"
                     onClick={() => setTopics(topics.filter((x) => x !== t))}

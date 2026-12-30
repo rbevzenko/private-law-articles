@@ -1,3 +1,4 @@
+import { searchKey } from "@/lib/typography";
 import type { Article } from "@/data/articles";
 
 export const labels = {
@@ -47,13 +48,13 @@ export function buildFacets(articles: Article[], selection: Selection) {
 }
 
 export function filterArticles(articles: Article[], s: Selection, search: string, sort: Sort) {
-  const term = search.trim().toLowerCase();
+  const term = searchKey(search);
   const result = articles.filter(a =>
     matchesEdition(a, s) &&
     (!s.issue.length || (a.issue && s.issue.includes(a.issue))) &&
     (!s.topics.length || a.topics.some(t => s.topics.includes(topicLabel(t)))) &&
     (!s.authors.length || a.authors.some(name => s.authors.includes(name))) &&
-    (!term || [a.title, a.journal, ...a.authors].some(v => v.toLowerCase().includes(term)))
+    (!term || [a.title, a.journal, ...a.authors].some(v => searchKey(v).includes(term)))
   );
   switch (sort) {
     case "newest": return result.sort((a, b) => b.year - a.year);

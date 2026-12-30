@@ -1,3 +1,4 @@
+import { typeset } from "@/lib/typography";
 import { useState, useRef, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,7 +86,7 @@ const Admin = () => {
         .gte("created_at", `${maxDay}T00:00:00.000Z`)
         .lte("created_at", `${maxDay}T23:59:59.999Z`);
     }
-    toast({ title: "Удалено", description: `Удалено ${undoPreview.count} статей за ${undoPreview.date}` });
+    toast({ title: "Удалено", description: `Удалено ${undoPreview.count} статей за\u00a0${undoPreview.date}` });
     setUndoPreview(null);
     setUndoing(false);
   };
@@ -159,7 +160,7 @@ const Admin = () => {
         description: `Добавлено: ${inserted}, пропущено дублей: ${skipped}`,
       });
     } catch (err: any) {
-      toast({ title: "Ошибка импорта", description: err.message, variant: "destructive" });
+      toast({ title: "Ошибка импорта", description: typeset(err.message ?? ""), variant: "destructive" });
     } finally {
       setImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -195,7 +196,7 @@ const Admin = () => {
       URL.revokeObjectURL(url);
       toast({ title: "Экспорт завершён", description: `Скачано ${all.length} статей` });
     } catch (err: any) {
-      toast({ title: "Ошибка экспорта", description: err.message, variant: "destructive" });
+      toast({ title: "Ошибка экспорта", description: typeset(err.message ?? ""), variant: "destructive" });
     } finally {
       setExporting(false);
     }
@@ -242,7 +243,7 @@ const Admin = () => {
       }
     } catch (err: any) {
       setLogs((prev) => [...prev, `❌ Ошибка: ${err.message}`]);
-      toast({ title: "Ошибка сканирования", description: err.message, variant: "destructive" });
+      toast({ title: "Ошибка сканирования", description: typeset(err.message ?? ""), variant: "destructive" });
     } finally {
       setScraping(null);
     }
@@ -270,7 +271,7 @@ const Admin = () => {
       setPendingArticles(null);
       toast({ title: "Импорт завершён", description: `Добавлено: ${inserted}, пропущено дублей: ${skipped}` });
     } catch (err: any) {
-      toast({ title: "Ошибка импорта", description: err.message, variant: "destructive" });
+      toast({ title: "Ошибка импорта", description: typeset(err.message ?? ""), variant: "destructive" });
     } finally {
       setConfirming(false);
     }
@@ -296,7 +297,7 @@ const Admin = () => {
             <div>
               <h2 className="text-2xl font-bold tracking-tight mb-2">Управление статьями</h2>
               <p className="text-muted-foreground font-body">
-                Сканируйте издания или добавьте статью вручную.
+                Сканируйте издания или&nbsp;добавьте статью вручную.
               </p>
             </div>
             <Button onClick={() => setCreateOpen(true)} className="shrink-0">
@@ -336,7 +337,7 @@ const Admin = () => {
             <h3 className="font-semibold mb-4">География посетителей</h3>
             {countryStats ? (
               countryStats === "error" ? (
-                <p className="text-sm text-muted-foreground font-body">Функция get_country_stats не найдена — выполните SQL-миграцию в Supabase</p>
+                <p className="text-sm text-muted-foreground font-body">Функция get_country_stats не&nbsp;найдена&nbsp;– выполните SQL-миграцию в&nbsp;Supabase</p>
               ) : countryStats.length === 0 ? (
                 <p className="text-sm text-muted-foreground font-body">Данных пока нет</p>
               ) : (
@@ -351,7 +352,7 @@ const Admin = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between mb-0.5">
                             <span className="font-body text-sm text-foreground truncate">
-                              {getCountryName(country)}
+                              {typeset(getCountryName(country))}
                             </span>
                             <span className="font-body text-sm font-medium text-primary ml-2 shrink-0">
                               {cnt}
@@ -412,7 +413,7 @@ const Admin = () => {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground mb-2">
-                      {journal.name}
+                      {typeset(journal.name)}
                     </span>
                   </div>
                   <Button
@@ -438,10 +439,10 @@ const Admin = () => {
           {pendingArticles && (
             <Card className="p-5 border-border bg-muted/50">
               <h3 className="font-semibold text-foreground mb-1">
-                Найдено {pendingArticles.length} статей — подтвердите добавление
+                Найдено {pendingArticles.length} статей&nbsp;– подтвердите добавление
               </h3>
               <p className="text-xs text-muted-foreground font-body mb-3">
-                Проверьте список и нажмите «Добавить в базу» для импорта.
+                Проверьте список и&nbsp;нажмите «Добавить в&nbsp;базу» для&nbsp;импорта.
               </p>
               <div className="max-h-72 overflow-y-auto rounded border border-border bg-white mb-4">
                 <table className="w-full text-sm">
@@ -455,9 +456,9 @@ const Admin = () => {
                   <tbody>
                     {pendingArticles.map((a, i) => (
                       <tr key={i} className="border-b border-border last:border-0">
-                        <td className="px-3 py-1.5 font-body text-foreground leading-snug">{a.title}</td>
+                        <td className="px-3 py-1.5 font-body text-foreground leading-snug">{typeset(a.title ?? "")}</td>
                         <td className="px-3 py-1.5 font-body text-muted-foreground">{a.year}</td>
-                        <td className="px-3 py-1.5 font-body text-muted-foreground">{a.issue || "—"}</td>
+                        <td className="px-3 py-1.5 font-body text-muted-foreground">{typeset(String(a.issue || "–"))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -465,7 +466,7 @@ const Admin = () => {
               </div>
               <div className="flex gap-3">
                 <Button onClick={handleConfirmImport} disabled={confirming}>
-                  {confirming ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Добавляю...</> : `Добавить в базу (${pendingArticles.length})`}
+                  {confirming ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Добавляю...</> : `Добавить в\u00a0базу (${pendingArticles.length})`}
                 </Button>
                 <Button variant="outline" onClick={() => setPendingArticles(null)} disabled={confirming}>
                   Отменить
@@ -477,7 +478,7 @@ const Admin = () => {
           {results && (
             <Card className="p-5 border-border bg-muted/50">
               <h3 className="font-semibold mb-2 text-foreground">
-                {results.timedOut ? "Частично завершено — запустите ещё раз" : "Результат"}
+                {results.timedOut ? "Частично завершено\u00a0– запустите ещё раз" : "Результат"}
               </h3>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
@@ -502,7 +503,7 @@ const Admin = () => {
               <div className="bg-muted rounded-md p-3 max-h-64 overflow-y-auto">
                 {logs.map((log, i) => (
                   <div key={i} className="text-xs font-mono text-muted-foreground py-0.5">
-                    {log}
+                    {typeset(log)}
                   </div>
                 ))}
               </div>
@@ -511,9 +512,9 @@ const Admin = () => {
 
           {/* JSON Import */}
           <Card className="p-5">
-            <h3 className="font-semibold mb-1">Импорт из JSON</h3>
+            <h3 className="font-semibold mb-1">Импорт из&nbsp;JSON</h3>
             <p className="text-sm text-muted-foreground font-body mb-4">
-              Загрузите JSON-файл со статьями. Дубли (по названию + изданию + году) пропускаются автоматически.
+              Загрузите JSON-файл со&nbsp;статьями. Дубли (по&nbsp;названию + изданию + году) пропускаются автоматически.
             </p>
             <div className="flex items-center gap-3">
               <input
@@ -540,7 +541,7 @@ const Admin = () => {
               </Button>
               {importFileName && !importing && (
                 <span className="text-sm text-muted-foreground font-body truncate max-w-[200px]">
-                  {importFileName}
+                  {typeset(importFileName)}
                 </span>
               )}
             </div>
@@ -565,7 +566,7 @@ const Admin = () => {
 
           {/* JSON Export */}
           <Card className="p-5">
-            <h3 className="font-semibold mb-1">Экспорт в JSON</h3>
+            <h3 className="font-semibold mb-1">Экспорт в&nbsp;JSON</h3>
             <p className="text-sm text-muted-foreground font-body mb-4">
               Скачать всю базу статей одним файлом.
             </p>
@@ -582,7 +583,7 @@ const Admin = () => {
           <Card className="p-5">
             <h3 className="font-semibold mb-1">Отменить последнее добавление</h3>
             <p className="text-sm text-muted-foreground font-body mb-4">
-              Удаляет все статьи, добавленные в последний день пополнения базы.
+              Удаляет все статьи, добавленные в&nbsp;последний день пополнения базы.
             </p>
             {!undoPreview ? (
               <Button variant="outline" onClick={handleUndoPreview} className="border-border text-foreground hover:bg-muted">
@@ -592,8 +593,7 @@ const Admin = () => {
               <div className="space-y-3">
                 <div className="rounded-md border border-border bg-muted px-4 py-3 text-sm font-body text-foreground">
                   <span className="font-medium">{undoPreview.date}.</span> Будет удалено{" "}
-                  <span className="font-medium">{undoPreview.count}</span> статей из{" "}
-                  {undoPreview.journals}
+                  <span className="font-medium">{undoPreview.count}</span> статей из&nbsp;{typeset(undoPreview.journals)}
                 </div>
                 <div className="flex gap-3">
                   <Button variant="destructive" onClick={handleUndoConfirm} disabled={undoing}>
