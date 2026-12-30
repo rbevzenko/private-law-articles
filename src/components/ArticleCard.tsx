@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Fragment, useState } from "react";
+import { Bookmark, Pencil, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { topicLabel } from "@/lib/catalog";
 import { Article } from "@/data/articles";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,15 +15,19 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useDeleteArticle } from "@/hooks/useArticleMutations";
+import BibliographyListDialog from "@/components/BibliographyListDialog";
 import EditArticleDialog from "@/components/EditArticleDialog";
 
 interface ArticleCardProps {
   article: Article;
-  style?: React.CSSProperties;
+  saved: boolean;
+  onSave: () => void;
+  onAuthor: (author: string) => void;
+  onTopic: (topic: string) => void;
   canEdit?: boolean;
 }
 
-const ArticleCard = ({ article, style, canEdit = false }: ArticleCardProps) => {
+const ArticleCard = ({ article, saved, onSave, onAuthor, onTopic, canEdit = false }: ArticleCardProps) => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteArticle = useDeleteArticle();
@@ -52,13 +58,47 @@ const ArticleCard = ({ article, style, canEdit = false }: ArticleCardProps) => {
 
   return (
     <>
-      <article
-        style={style}
-        className="group relative rounded border border-border bg-card p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md hover:shadow-primary/8 hover:translate-y-[-1px] active:scale-[0.99] border-l-[3px] border-l-transparent hover:border-l-primary"
-      >
+      <article className="publication">
+        <button className="bookmark" aria-label={saved ? "Убрать из избранного" : "В избранное"}
+          aria-pressed={saved} onClick={onSave}>
+          <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+        </button>
+        <Dialog>
+          <h3><DialogTrigger className="publication-title">{article.title}</DialogTrigger></h3>
+          <DialogContent aria-describedby={undefined} className="catalog-theme max-h-[85dvh] w-[94%] overflow-y-auto rounded-xl">
+            <DialogTitle className="pr-5 text-left text-xl leading-snug">{article.title}</DialogTitle>
+            <p>{article.authors.join(", ")}</p>
+            <p>{citation}</p>
+            {article.section && <p className="text-sm text-muted-foreground">{article.section}</p>}
+            {article.topics.length > 0 && <p className="text-sm">{article.topics.join(" · ")}</p>}
+            <BibliographyListDialog articles={[article]} />
+          </DialogContent>
+        </Dialog>
+        <div className="byline">
+          {article.authors.length > 0 && (
+            <span>
+              {article.authors.map((name, i) => (
+                <Fragment key={i}>
+                  {i > 0 && ", "}
+                  {name === "Автор не указан" ? name : (
+                    <button className="font-semibold text-primary hover:underline" onClick={() => onAuthor(name)}>{name}</button>
+                  )}
+                </Fragment>
+              ))}
+            </span>
+          )}
+          <span>{citation}</span>
+        </div>
+        {article.topics.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {[...new Set(article.topics.map(topicLabel))].map(topic => (
+              <button key={topic} className="catalog-tag" onClick={() => onTopic(topic)}>{topic}</button>
+            ))}
+          </div>
+        )}
         {/* Action buttons */}
         {canEdit && (
-          <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <div className="mt-2 flex gap-1">
             <Button
               variant="ghost"
               size="icon"
@@ -79,41 +119,8 @@ const ArticleCard = ({ article, style, canEdit = false }: ArticleCardProps) => {
             </Button>
           </div>
         )}
-
-        {article.topics.length > 0 && (
-          <div className="mb-2.5 flex flex-wrap gap-1">
-            {article.topics.map((topic) => (
-              <span
-                key={topic}
-                className="inline-block px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-primary/70 bg-primary/8 rounded"
-              >
-                {topic}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <h3 className="mb-1.5 font-headline text-base font-semibold leading-snug text-foreground pr-14">
-          {article.title}
-        </h3>
-
-        <p className="mb-1 font-body text-sm font-medium text-foreground/75">
-          {article.authors.join(", ")}
-        </p>
-
-        <p className="font-body text-xs text-muted-foreground leading-relaxed">
-          {citation}
-        </p>
-
-        {article.section && (
-          <p className="mt-2 font-body text-xs leading-relaxed text-muted-foreground line-clamp-3">
-            {article.section}
-          </p>
-        )}
       </article>
-
-      <EditArticleDialog article={article} open={editOpen} onOpenChange={setEditOpen} />
-
+      {editOpen && <EditArticleDialog article={article} open={editOpen} onOpenChange={setEditOpen} />}
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

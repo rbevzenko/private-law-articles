@@ -1,106 +1,49 @@
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { ChevronDown } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { labels, type Field } from "@/lib/catalog";
 
-interface MultiSelectFilterProps {
+interface Props {
+  field: Field;
+  options: [string, number][];
   selected: string[];
-  onChange: (values: string[]) => void;
-  options: string[];
-  placeholder: string;
-  searchPlaceholder?: string;
-  width?: string;
-  popoverWidth?: string;
+  onToggle: (field: Field, value: string) => void;
 }
 
-const MultiSelectFilter = ({
-  selected,
-  onChange,
-  options,
-  placeholder,
-  searchPlaceholder = "Поиск...",
-  width = "w-[220px]",
-  popoverWidth,
-}: MultiSelectFilterProps) => {
+export default function MultiSelectFilter({ field, options, selected, onToggle }: Props) {
+  const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-
-  const toggle = (item: string) => {
-    if (selected.includes(item)) {
-      onChange(selected.filter((s) => s !== item));
-    } else {
-      onChange([...selected, item]);
-    }
-  };
-
-  const label =
-    selected.length === 0
-      ? placeholder
-      : selected.length === 1
-      ? selected[0]
-      : `${placeholder.replace(/^Все\s*/i, "").replace(/^Все\s*/i, "")}: ${selected.length}`;
-
-  const filtered = options.filter((o) =>
-    o.toLowerCase().includes(search.toLowerCase())
+  const limit = field === "topics" ? 6 : 4;
+  const title = labels[field];
+  const option = ([value, count]: [string, number]) => (
+    <label key={value} className="facet-option">
+      <input type="checkbox" checked={selected.includes(value)} onChange={() => onToggle(field, value)} />
+      <span className="flex-1">{value}</span>
+      <span className="text-xs text-muted-foreground">{count}</span>
+    </label>
   );
-
+  if (!options.length) return null;
+  const matches = open ? options.filter(([v]) => v.toLowerCase().includes(query.toLowerCase().trim())) : [];
   return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(""); }}>
-      <PopoverTrigger asChild>
-        <button
-          className={`h-9 ${width} inline-flex items-center justify-between rounded-md border border-input bg-card px-3 font-body text-sm hover:bg-accent/50 transition-colors`}
-        >
-          <span
-            className={`truncate ${selected.length === 0 ? "text-muted-foreground" : "text-foreground"}`}
-          >
-            {label}
-          </span>
-          <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 ml-2" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent className={`${popoverWidth || "w-[280px]"} p-1`} align="start">
-        <div className="px-2 py-1.5">
-          <input
-            ref={(el) => { if (el) el.focus({ preventScroll: true }); }}
-            placeholder={searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded border border-input bg-background px-2 py-1 text-base sm:text-sm outline-none focus:border-primary"
-          />
-        </div>
-        <div className="max-h-[280px] overflow-y-auto">
-          {filtered.map((item) => (
-            <button
-              key={item}
-              onClick={() => toggle(item)}
-              className="w-full flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground transition-colors text-left"
-            >
-              <div
-                className={`h-4 w-4 shrink-0 rounded border flex items-center justify-center ${
-                  selected.includes(item)
-                    ? "bg-primary border-primary"
-                    : "border-input"
-                }`}
-              >
-                {selected.includes(item) && (
-                  <Check className="h-3 w-3 text-primary-foreground" />
-                )}
-              </div>
-              <span className="truncate" title={item}>{item}</span>
-            </button>
-          ))}
-          {filtered.length === 0 && (
-            <p className="px-2 py-3 text-sm text-muted-foreground text-center">
-              Ничего не найдено
-            </p>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <section className="facet">
+      <h3>{title}</h3>
+      {options.slice(0, limit).map(option)}
+      {options.length > limit && (
+        <Dialog open={open} onOpenChange={v => { setOpen(v); setQuery(""); }}>
+          <DialogTrigger className="catalog-link mt-2 text-[13px]">
+            Все {title.toLowerCase()} ({options.length}) <ChevronDown size={15} />
+          </DialogTrigger>
+          <DialogContent aria-describedby={undefined} className="catalog-theme flex max-h-[85dvh] w-[94%] flex-col rounded-xl">
+            <DialogTitle>{title}</DialogTitle>
+            <input type="search" aria-label="Поиск в фильтре" placeholder="Поиск" className="catalog-input shrink-0"
+              value={query} onChange={e => setQuery(e.target.value)} />
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              {matches.length ? matches.map(option) : <p>Ничего не найдено</p>}
+            </div>
+            <DialogClose className="catalog-action self-end">Готово</DialogClose>
+          </DialogContent>
+        </Dialog>
+      )}
+    </section>
   );
-};
-
-export default MultiSelectFilter;
+}

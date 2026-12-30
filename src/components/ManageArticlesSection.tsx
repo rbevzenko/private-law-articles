@@ -104,7 +104,7 @@ const ManageArticlesSection = () => {
                   </p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {(a.topics || []).length === 0 ? (
-                      <span className="text-xs text-amber-600 font-body">нет ключевых слов</span>
+                      <span className="text-xs text-muted-foreground font-body">нет ключевых слов</span>
                     ) : (
                       a.topics.map((t) => (
                         <Badge key={t} variant="outline" className="text-xs font-normal">{t}</Badge>
@@ -128,8 +128,8 @@ const ManageArticlesSection = () => {
               </div>
 
               {confirmDeleteId === a.id && (
-                <div className="mt-2 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2">
-                  <span className="text-xs text-red-800 font-body flex-1">Удалить эту статью безвозвратно?</span>
+                <div className="mt-2 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2">
+                  <span className="text-xs text-foreground font-body flex-1">Удалить эту статью безвозвратно?</span>
                   <Button
                     size="sm"
                     variant="destructive"

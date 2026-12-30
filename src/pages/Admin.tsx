@@ -11,10 +11,10 @@ import ManageArticlesSection from "@/components/ManageArticlesSection";
 import { useToast } from "@/hooks/use-toast";
 
 const JOURNALS = [
-  { id: "mvgp", name: "Вестник гражданского права", color: "bg-emerald-100 text-emerald-800" },
-  { id: "privlaw", name: "Цивилистика", color: "bg-blue-100 text-blue-800" },
-  { id: "zakon", name: "Вестник экономического правосудия (ранее Вестник ВАС РФ)", color: "bg-amber-100 text-amber-800" },
-  { id: "zakonzh", name: "Закон", color: "bg-violet-100 text-violet-800" },
+  { id: "mvgp", name: "Вестник гражданского права" },
+  { id: "privlaw", name: "Цивилистика" },
+  { id: "zakon", name: "Вестник экономического правосудия (ранее Вестник ВАС РФ)" },
+  { id: "zakonzh", name: "Закон" },
 ] as const;
 
 type ScrapeMode = "new" | "all";
@@ -336,7 +336,7 @@ const Admin = () => {
             <h3 className="font-semibold mb-4">География посетителей</h3>
             {countryStats ? (
               countryStats === "error" ? (
-                <p className="text-sm text-red-500 font-body">Функция get_country_stats не найдена — выполните SQL-миграцию в Supabase</p>
+                <p className="text-sm text-muted-foreground font-body">Функция get_country_stats не найдена — выполните SQL-миграцию в Supabase</p>
               ) : countryStats.length === 0 ? (
                 <p className="text-sm text-muted-foreground font-body">Данных пока нет</p>
               ) : (
@@ -411,7 +411,7 @@ const Admin = () => {
               <Card key={journal.id} className="p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${journal.color} mb-2`}>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground mb-2">
                       {journal.name}
                     </span>
                   </div>
@@ -436,25 +436,25 @@ const Admin = () => {
           </div>
 
           {pendingArticles && (
-            <Card className="p-5 border-blue-200 bg-blue-50/50">
-              <h3 className="font-semibold text-blue-800 mb-1">
+            <Card className="p-5 border-border bg-muted/50">
+              <h3 className="font-semibold text-foreground mb-1">
                 Найдено {pendingArticles.length} статей — подтвердите добавление
               </h3>
-              <p className="text-xs text-blue-600 font-body mb-3">
+              <p className="text-xs text-muted-foreground font-body mb-3">
                 Проверьте список и нажмите «Добавить в базу» для импорта.
               </p>
-              <div className="max-h-72 overflow-y-auto rounded border border-blue-200 bg-white mb-4">
+              <div className="max-h-72 overflow-y-auto rounded border border-border bg-white mb-4">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-blue-50 border-b border-blue-200">
+                  <thead className="sticky top-0 bg-muted border-b border-border">
                     <tr>
-                      <th className="text-left px-3 py-2 font-medium text-blue-800 font-body">Название</th>
-                      <th className="text-left px-3 py-2 font-medium text-blue-800 font-body w-16">Год</th>
-                      <th className="text-left px-3 py-2 font-medium text-blue-800 font-body w-20">Выпуск</th>
+                      <th className="text-left px-3 py-2 font-medium text-foreground font-body">Название</th>
+                      <th className="text-left px-3 py-2 font-medium text-foreground font-body w-16">Год</th>
+                      <th className="text-left px-3 py-2 font-medium text-foreground font-body w-20">Выпуск</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pendingArticles.map((a, i) => (
-                      <tr key={i} className="border-b border-blue-100 last:border-0">
+                      <tr key={i} className="border-b border-border last:border-0">
                         <td className="px-3 py-1.5 font-body text-foreground leading-snug">{a.title}</td>
                         <td className="px-3 py-1.5 font-body text-muted-foreground">{a.year}</td>
                         <td className="px-3 py-1.5 font-body text-muted-foreground">{a.issue || "—"}</td>
@@ -475,22 +475,22 @@ const Admin = () => {
           )}
 
           {results && (
-            <Card className={`p-5 ${results.timedOut ? "border-amber-200 bg-amber-50/50" : "border-green-200 bg-green-50/50"}`}>
-              <h3 className={`font-semibold mb-2 ${results.timedOut ? "text-amber-800" : "text-green-800"}`}>
+            <Card className="p-5 border-border bg-muted/50">
+              <h3 className="font-semibold mb-2 text-foreground">
                 {results.timedOut ? "Частично завершено — запустите ещё раз" : "Результат"}
               </h3>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-green-700">{results.total}</div>
-                  <div className="text-xs text-green-600 font-body">Найдено</div>
+                  <div className="text-2xl font-bold text-foreground">{results.total}</div>
+                  <div className="text-xs text-muted-foreground font-body">Найдено</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-green-700">{results.inserted}</div>
-                  <div className="text-xs text-green-600 font-body">Добавлено</div>
+                  <div className="text-2xl font-bold text-foreground">{results.inserted}</div>
+                  <div className="text-xs text-muted-foreground font-body">Добавлено</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-amber-700">{results.skipped}</div>
-                  <div className="text-xs text-amber-600 font-body">Пропущено</div>
+                  <div className="text-2xl font-bold text-foreground">{results.skipped}</div>
+                  <div className="text-xs text-muted-foreground font-body">Пропущено</div>
                 </div>
               </div>
             </Card>
@@ -548,16 +548,16 @@ const Admin = () => {
             {importResult && (
               <div className="mt-4 grid grid-cols-3 gap-4 text-center border-t border-border pt-4">
                 <div>
-                  <div className="text-2xl font-bold text-green-700">{importResult.inserted}</div>
-                  <div className="text-xs text-green-600 font-body">Добавлено</div>
+                  <div className="text-2xl font-bold text-foreground">{importResult.inserted}</div>
+                  <div className="text-xs text-muted-foreground font-body">Добавлено</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-amber-700">{importResult.skipped}</div>
-                  <div className="text-xs text-amber-600 font-body">Пропущено</div>
+                  <div className="text-2xl font-bold text-foreground">{importResult.skipped}</div>
+                  <div className="text-xs text-muted-foreground font-body">Пропущено</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-red-700">{importResult.errors}</div>
-                  <div className="text-xs text-red-600 font-body">Ошибок</div>
+                  <div className="text-2xl font-bold text-foreground">{importResult.errors}</div>
+                  <div className="text-xs text-muted-foreground font-body">Ошибок</div>
                 </div>
               </div>
             )}
@@ -585,12 +585,12 @@ const Admin = () => {
               Удаляет все статьи, добавленные в последний день пополнения базы.
             </p>
             {!undoPreview ? (
-              <Button variant="outline" onClick={handleUndoPreview} className="border-red-200 text-red-700 hover:bg-red-50">
+              <Button variant="outline" onClick={handleUndoPreview} className="border-border text-foreground hover:bg-muted">
                 Показать что будет удалено
               </Button>
             ) : (
               <div className="space-y-3">
-                <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-body text-red-800">
+                <div className="rounded-md border border-border bg-muted px-4 py-3 text-sm font-body text-foreground">
                   <span className="font-medium">{undoPreview.date}.</span> Будет удалено{" "}
                   <span className="font-medium">{undoPreview.count}</span> статей из{" "}
                   {undoPreview.journals}

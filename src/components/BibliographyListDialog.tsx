@@ -34,10 +34,12 @@ interface Props {
 }
 
 export default function BibliographyListDialog({ articles }: Props) {
+  const [open, setOpen] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("alpha");
   const [copied, setCopied] = useState(false);
 
   const sorted = useMemo(() => {
+    if (!open) return [];
     const arr = [...articles];
     switch (sortMode) {
       case "alpha":
@@ -51,7 +53,7 @@ export default function BibliographyListDialog({ articles }: Props) {
       case "year-desc":
         return arr.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, "ru"));
     }
-  }, [articles, sortMode]);
+  }, [articles, sortMode, open]);
 
   const citations = useMemo(() => sorted.map((a, i) => `${i + 1}. ${formatGostCitation(a)}`), [sorted]);
   const fullText = citations.join("\n");
@@ -75,28 +77,28 @@ export default function BibliographyListDialog({ articles }: Props) {
   if (articles.length === 0) return null;
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 text-xs">
-          <ListOrdered className="h-3.5 w-3.5" />
-          Сформировать список
+        <Button aria-label="Список литературы" className="catalog-action">
+          <ListOrdered size={18} />
+          <span className="hidden sm:inline">Список литературы</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col">
+      <DialogContent aria-describedby={undefined} className="catalog-theme w-[94%] rounded-xl max-w-2xl max-h-[80dvh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between pr-6">
+          <DialogTitle className="pr-6 text-left">
             <span>Список литературы ({articles.length})</span>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={cycleSortMode} className="gap-1.5 text-xs">
-                <ArrowUpDown className="h-3.5 w-3.5" />
-                {sortLabel[sortMode]}
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs">
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Скопировано" : "Копировать"}
-              </Button>
-            </div>
           </DialogTitle>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={cycleSortMode} className="gap-1.5 text-xs">
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              {sortLabel[sortMode]}
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs">
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Скопировано" : "Копировать"}
+            </Button>
+          </div>
         </DialogHeader>
         <div className="overflow-y-auto flex-1 mt-2">
           <ol className="space-y-2 font-body text-sm text-foreground list-none pl-0">

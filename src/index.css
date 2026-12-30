@@ -4,33 +4,28 @@
 
 @layer base {
   :root {
-    --background: 40 67% 97%;      /* #fcf9f4 */
-    --foreground: 60 4% 11%;       /* #1c1c19 */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 60 4% 11%;
+    --card: var(--background);
+    --card-foreground: var(--foreground);
+    --popover: var(--background);
+    --popover-foreground: var(--foreground);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 60 4% 11%;
-
-    --primary: 211 52% 24%;        /* #1e3a5f */
+    --primary: 0 0% 16%;
     --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 91%;
+    --secondary-foreground: var(--foreground);
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 37%;
+    --accent: 0 0% 94%;
+    --accent-foreground: var(--primary);
 
-    --secondary: 216 15% 93%;
-    --secondary-foreground: 211 52% 24%;
-
-    --muted: 40 17% 92%;
-    --muted-foreground: 218 8% 46%;
-
-    --accent: 216 15% 93%;
-    --accent-foreground: 211 52% 24%;
-
-    --destructive: 0 65% 50%;
+    --destructive: 0 0% 5%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 220 13% 91%;         /* #e5e7eb */
-    --input: 220 13% 91%;
-    --ring: 211 52% 24%;
+    --border: 0 0% 88%;
+    --input: 0 0% 74%;
+    --ring: var(--primary);
 
     --radius: 0.25rem;             /* 4px */
   }
@@ -43,7 +38,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    accent-color: hsl(var(--secondary));
     font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: #e0e0e0;
+    color: #111;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -107,7 +108,7 @@
   background: linear-gradient(
     90deg,
     hsl(var(--muted)) 25%,
-    hsl(220 13% 95%) 50%,
+    hsl(0 0% 99%) 50%,
     hsl(var(--muted)) 75%
   );
   background-size: 200% 100%;

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
 
 interface SearchBarProps {
@@ -5,31 +6,30 @@ interface SearchBarProps {
   onChange: (value: string) => void;
 }
 
-const SearchBar = ({ value, onChange }: SearchBarProps) => {
+export default function SearchBar({ value, onChange }: SearchBarProps) {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function focusSearch(e: KeyboardEvent) {
+      if (e.key !== "/" || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      if (e.target instanceof HTMLElement && e.target.closest("input,textarea,select,[contenteditable]")) return;
+      e.preventDefault();
+      input.current?.focus();
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
+
   return (
-    <div className="relative">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-      <input
-        value={value}
-        onChange={(e) => {
-          const y = window.scrollY;
-          onChange(e.target.value);
-          requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior }));
-        }}
-        placeholder="Поиск по названию, автору, изданию…"
-        className="w-full h-10 pl-9 pr-8 rounded border border-border bg-card font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-colors"
-      />
-      {value && (
-        <button
-          onClick={() => onChange("")}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Очистить поиск"
-        >
-          <X className="h-3.5 w-3.5" />
+    <div className="catalog-input flex min-w-0 flex-1 items-center gap-2.5 text-muted-foreground">
+      <Search className="shrink-0" size={20} />
+      <input ref={input} value={value} onChange={e => onChange(e.target.value)}
+        aria-label="Поиск по названию, автору или изданию" aria-keyshortcuts="/"
+        placeholder="Поиск по каталогу" className="min-w-0 flex-1 bg-transparent text-foreground outline-none" />
+      {value ? (
+        <button aria-label="Очистить поиск" onClick={() => { onChange(""); input.current?.focus(); }} className="p-1">
+          <X size={18} />
         </button>
-      )}
+      ) : <kbd className="hidden rounded border px-2 py-0.5 text-sm lg:block">/</kbd>}
     </div>
   );
-};
-
-export default SearchBar;
+}
