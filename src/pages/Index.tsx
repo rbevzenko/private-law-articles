@@ -17,6 +17,17 @@ import { buildFacets, emptySelection, fields, filterArticles, publicationCount, 
 import "./catalog.css";
 
 const FAVORITES = "private-law:favorites";
+const BOOSTY_URL = "https://boosty.to/rbevzenko";
+
+function LecturesLink({ className }: { className: string }) {
+  return (
+    <a className={`catalog-brand items-center gap-1.5 text-foreground ${className}`}
+      href={BOOSTY_URL} target="_blank" rel="noopener noreferrer">
+      <span className="whitespace-normal">Лекции и&nbsp;книги Романа Бевзенко</span>
+      <ArrowUpRight size={16} className="shrink-0" />
+    </a>
+  );
+}
 
 function readFavorites(): Set<string> {
   try {
@@ -144,9 +155,7 @@ const Index = () => {
             </button>
           </nav>
           <div className="catalog-tools">
-            <a className="catalog-brand hidden items-center gap-1.5 text-foreground lg:flex" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
-              Лекции и&nbsp;книги Романа Бевзенко <ArrowUpRight size={16} />
-            </a>
+            <LecturesLink className="hidden lg:flex" />
             {!isUsingFallback && !!lastImports?.length && (
               <Dialog>
                 <DialogTrigger aria-label="Пополнения каталога" title="Пополнения каталога"><History size={18} /></DialogTrigger>
@@ -176,6 +185,7 @@ const Index = () => {
             ) : <Link to="/login" title="Войти" aria-label="Войти"><LogIn size={18} /></Link>}
           </div>
         </div>
+        <LecturesLink className="flex min-h-11 justify-center bg-muted px-2 py-2 text-center lg:hidden" />
       </header>
 
       <main className="catalog-wrap catalog-main">
@@ -290,7 +300,7 @@ const Index = () => {
       </main>
       <footer className="catalog-wrap mt-10 flex flex-wrap justify-between gap-3 border-t py-6 text-sm text-muted-foreground">
         <span>Библиография по&nbsp;частному праву · Роман Бевзенко</span>
-        <a className="catalog-link" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
+        <a className="hidden items-center gap-1.5 font-medium text-primary hover:underline lg:inline-flex" href={BOOSTY_URL} target="_blank" rel="noopener noreferrer">
           Лекции, книги и&nbsp;статьи <ArrowUpRight size={16} />
         </a>
       </footer>
