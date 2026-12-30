@@ -1,11 +1,11 @@
 import type { Article } from "@/data/articles";
 
 export const labels = {
-  topics: "Темы",
-  year: "Годы",
   journal: "Издания",
-  authors: "Авторы",
+  year: "Годы",
   issue: "Номера",
+  authors: "Авторы",
+  topics: "Темы",
 };
 
 export type Field = keyof typeof labels;

@@ -143,7 +143,7 @@ const Index = () => {
             </button>
           </nav>
           <div className="catalog-tools">
-            <a className="hidden items-center gap-1.5 lg:flex" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
+            <a className="catalog-brand hidden items-center gap-1.5 text-foreground lg:flex" href="https://boosty.to/rbevzenko" target="_blank" rel="noopener noreferrer">
               Лекции и книги Романа Бевзенко <ArrowUpRight size={16} />
             </a>
             {!isUsingFallback && !!lastImports?.length && (
