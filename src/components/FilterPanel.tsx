@@ -52,7 +52,10 @@ export default function FilterPanel({ facets, selection, onToggle, onClear, mobi
           ) : title}
         </SheetTitle>
         {/* Keep the overview mounted so returning from a long list preserves its scroll position. */}
-        <div hidden={!!active} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y">{groups}</div>
+        <div hidden={!!active} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y touch-pinch-zoom"
+          onTouchMove={e => e.stopPropagation()} onWheel={e => e.stopPropagation()}>
+          {groups}
+        </div>
         {active ? (
           <>
             <FilterList {...active} selected={selection[active.field]} onToggle={onToggle} />
