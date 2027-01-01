@@ -5,31 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const TOPIC_KEYWORDS: Record<string, string[]> = {
-  'Обязательственное право': ['обязательств', 'исполнени', 'неустойк', 'залог', 'поручительств', 'цессия', 'перевод долга', 'зачёт', 'зачет', 'новация', 'прощение долга', 'синаллагм', 'реституц'],
-  'Вещное право': ['вещн', 'собственност', 'владен', 'сервитут', 'ипотек', 'залог', 'давност', 'виндикац', 'негаторн', 'регистрац'],
-  'Договорное право': ['договор', 'контракт', 'купл', 'продаж', 'аренд', 'подряд', 'оказани', 'услуг', 'поставк', 'лизинг', 'страхован', 'товарищест', 'заём', 'кредит', 'дарени'],
-  'Наследственное право': ['наследств', 'наследован', 'завещан', 'наследник', 'наследодател'],
-  'Семейное право': ['семейн', 'брак', 'супруг', 'алимент', 'усыновлен', 'опек'],
-  'Корпоративное право': ['корпоратив', 'акционер', 'участник', 'директор', 'совет директоров', 'общество', 'акци', 'дивиденд', 'уставн'],
-  'Интеллектуальная собственность': ['интеллектуальн', 'авторск', 'патент', 'товарный знак', 'изобретен', 'торговая марка'],
-  'Деликтное право': ['делик', 'вред', 'убытк', 'ответственност', 'возмещен', 'компенсац', 'моральн'],
-  'Международное частное право': ['международн', 'иностранн', 'трансграничн', 'коллизионн', 'арбитраж'],
-  'Банкротство': ['банкротств', 'несостоятельн', 'конкурсн', 'субординац', 'субсидиарн', 'кредитор'],
-  'Процессуальное право': ['процесс', 'иск', 'суд', 'арбитражн', 'доказательств', 'обеспечительн', 'исполнительн', 'мировое соглашен'],
-}
-
-function classifyTopics(title: string, section?: string): string[] {
-  const text = `${title} ${section || ''}`.toLowerCase()
-  const topics: string[] = []
-  for (const [topic, keywords] of Object.entries(TOPIC_KEYWORDS)) {
-    if (keywords.some(kw => text.includes(kw))) {
-      topics.push(topic)
-    }
-  }
-  return topics.length > 0 ? topics : ['Общие вопросы']
-}
-
+// The database assigns topics on insert using the same rules as JSON and manual entry.
 async function scrapeWithFirecrawl(url: string, apiKey: string): Promise<string> {
   const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
     method: 'POST',
@@ -100,7 +76,7 @@ function parseMvgpIssue(markdown: string, year: number, issue: string): any[] {
       articles.push({
         title, authors: authorLines.length > 0 ? authorLines : ['Автор не указан'],
         journal: 'Вестник гражданского права', year, issue,
-        section: currentSection || null, topics: classifyTopics(title, currentSection),
+        section: currentSection || null, topics: [],
         url, source_url: url,
       })
     }
@@ -130,7 +106,7 @@ function parsePrivlawIssue(markdown: string, year: number, issue: string): any[]
       articles.push({
         title, authors: authors.length > 0 ? authors : ['Автор не указан'],
         journal: 'Цивилистика', year, issue,
-        section: currentSection || null, topics: classifyTopics(title, currentSection),
+        section: currentSection || null, topics: [],
         url, source_url: url,
       })
     }
@@ -175,7 +151,7 @@ function parseZakonIssue(markdown: string, year: number, month: string): any[] {
         title, authors: authors.length > 0 ? authors : ['Автор не указан'],
         journal: journalName, year,
         issue: issueNum, section: currentSection || null,
-        topics: classifyTopics(title, currentSection),
+        topics: [],
         url: `https://zakon.ru/publication/igzakon/${articleMatch[2]}`,
         source_url: `https://zakon.ru/publication/igzakon/${articleMatch[2]}`,
       })
@@ -217,7 +193,7 @@ function parseZakonZhIssue(markdown: string, year: number, month: string): any[]
         title, authors: authors.length > 0 ? authors : ['Автор не указан'],
         journal: 'Закон', year,
         issue: issueNum, section: currentSection || null,
-        topics: classifyTopics(title, currentSection),
+        topics: [],
         url: `https://zakon.ru/publication/igzakon/${articleMatch[2]}`,
         source_url: `https://zakon.ru/publication/igzakon/${articleMatch[2]}`,
       })

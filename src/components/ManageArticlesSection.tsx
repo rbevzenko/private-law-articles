@@ -10,6 +10,11 @@ import { useDeleteArticle } from "@/hooks/useArticleMutations";
 import EditArticleDialog from "@/components/EditArticleDialog";
 
 const RESULTS_LIMIT = 100;
+const reserveRoots = new Set([
+  "Теория и история права", "Публичное право и регулирование экономики",
+  "Судоустройство и юридические профессии", "Юридическая наука и образование",
+  "Общие обзоры, хроника и библиография",
+]);
 
 const normalize = (s: string | null | undefined) =>
   (s || "").toLowerCase().replace(/[«»"'.,;:!?()\-–—]/g, "").replace(/\s+/g, " ").trim();
@@ -18,6 +23,7 @@ const ManageArticlesSection = () => {
   const { data: articles, isLoading } = useArticles();
   const deleteArticle = useDeleteArticle();
   const [query, setQuery] = useState("");
+  const [review, setReview] = useState("all");
   const [dupesOnly, setDupesOnly] = useState(false);
   const [editing, setEditing] = useState<DbArticle | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -40,6 +46,9 @@ const ManageArticlesSection = () => {
   const filtered = useMemo(() => {
     if (!articles) return [];
     let list = articles;
+    if (review === "empty") list = list.filter(a => !a.topics?.length);
+    if (review === "reserve") list = list.filter(a => reserveRoots.has(a.topics?.[0]));
+    if (review !== "all") list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at));
     if (dupesOnly) list = list.filter((a) => duplicateIds.has(a.id));
     const q = searchKey(query);
     if (q) {
@@ -51,7 +60,7 @@ const ManageArticlesSection = () => {
       );
     }
     return list;
-  }, [articles, query, dupesOnly, duplicateIds]);
+  }, [articles, query, dupesOnly, duplicateIds, review]);
 
   const shown = filtered.slice(0, RESULTS_LIMIT);
 
@@ -59,7 +68,7 @@ const ManageArticlesSection = () => {
     <Card className="p-5">
       <h3 className="font-semibold mb-1">Управление статьями</h3>
       <p className="text-sm text-muted-foreground font-body mb-4">
-        Поиск, редактирование ключевых слов и&nbsp;удаление статей (в&nbsp;т.ч. дублей).
+        Если название не&nbsp;позволяет уточнить тему, статья попадёт в&nbsp;резерв. Проверьте названия карточек без&nbsp;меток. В&nbsp;обоих списках новые статьи показаны первыми.
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -72,6 +81,12 @@ const ManageArticlesSection = () => {
             className="pl-9"
           />
         </div>
+        <select aria-label="Проверка тем" value={review} onChange={e => setReview(e.target.value)}
+          className="max-w-full rounded-md border bg-background px-2 py-2 text-sm">
+          <option value="all">Все темы</option>
+          <option value="reserve">Резервные рубрики</option>
+          <option value="empty">Без меток</option>
+        </select>
         <Button
           variant={dupesOnly ? "default" : "outline"}
           onClick={() => setDupesOnly((v) => !v)}
@@ -90,7 +105,7 @@ const ManageArticlesSection = () => {
         </div>
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground font-body py-4 text-center">
-          {query || dupesOnly ? "Ничего не найдено" : "Введите запрос или\u00a0включите фильтр дублей"}
+          {query || dupesOnly || review !== "all" ? "Ничего не найдено" : "Введите запрос или\u00a0выберите фильтр"}
         </p>
       ) : (
         <div className="space-y-2 max-h-[500px] overflow-y-auto">

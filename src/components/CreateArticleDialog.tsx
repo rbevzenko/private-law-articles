@@ -70,7 +70,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Новая статья</DialogTitle>
         </DialogHeader>
@@ -102,7 +102,10 @@ const CreateArticleDialog = ({ open, onOpenChange }: Props) => {
             <Input id="create-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
           </div>
           <div>
-            <Label>Ключевые слова</Label>
+            <Label>Темы</Label>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {topics.length ? "Сохраним только выбранные вами темы." : "Оставьте поле пустым, чтобы каталог определил темы по\u00a0названию."}
+            </p>
             <div className="flex flex-wrap gap-1.5 mt-1.5 mb-2 min-h-[32px]">
               {topics.map((t) => (
                 <Badge key={t} variant="secondary" className="gap-1 pr-1">

@@ -1,5 +1,6 @@
 import { typeset } from "@/lib/typography";
 import { useState, useRef, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,6 +36,7 @@ const getCountryName = (code: string) => {
 const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [scraping, setScraping] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
@@ -129,7 +131,8 @@ const Admin = () => {
         year: Number(item.year),
         issue: item.issue != null ? String(item.issue).trim() : '',
         section: item.section ? String(item.section).trim() : null,
-        topics: Array.isArray(item.topics) ? item.topics.map(String) : [],
+        // Empty topics request server-side indexing, even for files with legacy tags.
+        topics: [],
         url: item.url ? String(item.url).trim() : null,
         source_url: item.source_url ? String(item.source_url).trim() : null,
       })).filter((r) => r.title && r.journal && r.year);
@@ -154,6 +157,7 @@ const Admin = () => {
         }
       }
 
+      if (inserted) void queryClient.invalidateQueries({ queryKey: ["articles"] });
       setImportResult({ inserted, skipped, errors });
       toast({
         title: "Импорт завершён",
@@ -256,7 +260,7 @@ const Admin = () => {
     let inserted = 0, skipped = 0, errors = 0;
     try {
       for (let i = 0; i < pendingArticles.length; i += BATCH) {
-        const batch = pendingArticles.slice(i, i + BATCH);
+        const batch = pendingArticles.slice(i, i + BATCH).map(article => ({ ...article, topics: [] }));
         const { data, error } = await supabase
           .from("articles")
           .upsert(batch, { onConflict: "title,journal,year,issue", ignoreDuplicates: true })
@@ -267,6 +271,7 @@ const Admin = () => {
           skipped += batch.length - (data?.length ?? 0);
         }
       }
+      if (inserted) void queryClient.invalidateQueries({ queryKey: ["articles"] });
       setResults({ total: pendingArticles.length, inserted, skipped });
       setPendingArticles(null);
       toast({ title: "Импорт завершён", description: `Добавлено: ${inserted}, пропущено дублей: ${skipped}` });
@@ -442,7 +447,7 @@ const Admin = () => {
                 Найдено {pendingArticles.length} статей&nbsp;– подтвердите добавление
               </h3>
               <p className="text-xs text-muted-foreground font-body mb-3">
-                Проверьте список и&nbsp;нажмите «Добавить в&nbsp;базу» для&nbsp;импорта.
+                Проверьте список. При&nbsp;добавлении каталог определит темы по&nbsp;названиям.
               </p>
               <div className="max-h-72 overflow-y-auto rounded border border-border bg-white mb-4">
                 <table className="w-full text-sm">
@@ -514,7 +519,7 @@ const Admin = () => {
           <Card className="p-5">
             <h3 className="font-semibold mb-1">Импорт из&nbsp;JSON</h3>
             <p className="text-sm text-muted-foreground font-body mb-4">
-              Загрузите JSON-файл со&nbsp;статьями. Дубли (по&nbsp;названию + изданию + году) пропускаются автоматически.
+              Темы новых статей определяются по&nbsp;названиям. Метки из&nbsp;файла игнорируются. Дубли пропускаются, прежние метки сохраняются.
             </p>
             <div className="flex items-center gap-3">
               <input
